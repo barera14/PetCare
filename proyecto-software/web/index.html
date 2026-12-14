@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PetCare MVP</title>
+<meta name="claude:search" content="Aplicación web PetCare: MVP funcional que conecta dueños de mascotas con veterinarias, peluquerías, paseadores y guarderías. El dueño busca por tipo y zona, ve el detalle, solicita una reserva y califica; el proveedor publica servicios y acepta o rechaza solicitudes. Interfaz móvil en verde oscuro y amarillo.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@800;900&display=swap">
+<style>
+:root{color-scheme:light;--pri:#183A47;--acc:#F4C542;--accs:#FFF3CF;--bg:#EAF1F3;--sur:#fff;--bor:#D3E0E4;--txt2:#60757D;--ok:#26704A;--okbg:#E7F2EB;--err:#B84242;--errbg:#FCEBEC;--neu:#5B676C;--neubg:#EDF0F2}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#dfe7ea;color:var(--pri);font:14px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.brand{font-family:Nunito,Inter,sans-serif;font-weight:800;margin:0;line-height:1.15}
+button,input,select,textarea{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{max-width:440px;margin:0 auto;min-height:100vh;background:var(--bg);display:flex;flex-direction:column;position:relative}
+main{flex:1;padding:20px 22px 100px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.top h2{font-size:20px}
+.back{width:36px;height:36px;border-radius:12px;border:1px solid var(--bor);background:var(--sur);display:grid;place-items:center;cursor:pointer}
+.btn{display:block;width:100%;height:50px;border-radius:14px;border:0;font-weight:700;cursor:pointer;margin-top:12px}
+.b-acc{background:var(--acc);color:var(--pri)}.b-pri{background:var(--pri);color:#fff}
+.b-out{background:var(--sur);border:1px solid var(--bor);color:var(--pri)}
+.b-dis{background:var(--neubg);color:var(--txt2);cursor:not-allowed}
+.btn:focus-visible,.chip:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+label{display:block;font-size:12px;font-weight:600;margin:14px 0 6px}
+label .req{color:var(--err)}
+input,select,textarea{width:100%;height:48px;border:1px solid var(--bor);border-radius:14px;background:var(--sur);padding:0 14px;font-size:16px}
+textarea{height:96px;padding:12px 14px;resize:vertical}
+.bad{border-color:var(--err)}
+.ferr{color:var(--err);font-size:12px;margin-top:4px}
+.help{font-size:12px;color:var(--txt2)}
+.note{display:flex;gap:8px;background:var(--sur);border-radius:12px;padding:10px 12px;font-size:12px;color:var(--txt2);margin-top:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{height:35px;padding:0 14px;border-radius:100px;border:1px solid var(--bor);background:var(--sur);font-size:12px;font-weight:600;cursor:pointer}
+.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.card{background:var(--sur);border-radius:20px;padding:14px;margin-top:12px}
+.svc{display:flex;gap:12px;cursor:pointer;align-items:center}
+.ph{width:56px;height:56px;border-radius:14px;background:var(--accs);display:grid;place-items:center;flex:none}
+.svc h3{font-size:16px}
+.price{background:var(--accs);border-radius:8px;padding:2px 8px;font-weight:800;font-size:15px;white-space:nowrap}
+.muted{color:var(--txt2);font-size:12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.st{display:inline-flex;align-items:center;gap:4px;border-radius:100px;padding:3px 10px;font-size:11px;font-weight:700;white-space:nowrap}
+.st-pendiente{background:var(--accs);color:#7a5a00}.st-aceptada{background:var(--okbg);color:var(--ok)}
+.st-rechazada{background:var(--errbg);color:var(--err)}.st-completada{background:var(--neubg);color:var(--neu)}
+.stars{color:#E8B21A;letter-spacing:1px}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;background:var(--sur);display:flex;border-top:1px solid var(--bor);padding:6px 0 10px}
+nav button{flex:1;border:0;background:none;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:6px 0;color:var(--txt2)}
+nav button.on{color:var(--pri);font-weight:700}
+nav button.on svg{background:var(--accs);border-radius:100px;padding:2px 10px;width:42px}
+.hero{background:var(--accs);border-radius:20px;height:150px;display:grid;place-items:center;margin:14px 0}
+.eyebrow{font-size:11px;font-weight:700;color:var(--ok);letter-spacing:1.4px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.box{background:var(--sur);border-radius:14px;padding:10px 12px}
+.big{font-family:Nunito;font-weight:900;font-size:22px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.slots{display:flex;flex-wrap:wrap;gap:8px}
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:var(--pri);color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;z-index:9;max-width:90%;text-align:center}
+.star-in button{font-size:34px;background:none;border:0;cursor:pointer;color:#cfd8dc;padding:0 2px}
+.star-in button.on{color:#E8B21A}
+.switch{width:44px;height:26px;border-radius:100px;border:0;background:var(--bor);position:relative;cursor:pointer;flex:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.switch.on{background:var(--ok)}.switch.on::after{left:21px}
+.demo{background:var(--sur);border:1px dashed var(--bor);border-radius:12px;padding:10px 12px;font-size:12px;margin-top:16px}
+.check{display:flex;gap:8px;align-items:flex-start;margin-top:14px;font-size:12px}
+.check input{width:20px;height:20px;flex:none;margin:0}
+ul.inc{padding:0;list-style:none;margin:6px 0}ul.inc li{padding:3px 0}ul.inc li::before{content:"✓  ";color:var(--ok);font-weight:700}
+</style>
+<div id="app"><main><p>Cargando PetCare…</p></main></div>
+
+<script>
+{
+// ---------- Conexión con el backend en Java (API REST) ----------
+let db={users:[],mascotas:[],servicios:[],reservas:[],calificaciones:[],session:null};
+const SKEY='petcare_sesion';
+const getSes=()=>{try{return sessionStorage.getItem(SKEY)}catch(e){return null}};
+const setSes=v=>{try{v?sessionStorage.setItem(SKEY,v):sessionStorage.removeItem(SKEY)}catch(e){}};
+async function api(ruta,datos={}){
+  const r=await fetch(ruta,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(datos)});
+  const j=await r.json();
+  if(j.estado){const s=db.session;db=j.estado;db.session=s}
+  return j;
+}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
+const today=()=>ymd(new Date());
+const DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const MESES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const fFecha=s=>{const [y,m,d]=s.split('-').map(Number);const dt=new Date(y,m-1,d);return DIAS[dt.getDay()]+' '+d+' '+MESES[m-1]};
+const money=n=>'$'+Number(n).toLocaleString('es-CO');
+const TIPOS=['Veterinaria','Baño y peluquería','Paseo','Guardería'];
+const ZONAS=['Chapinero','Suba','Usaquén','Kennedy'];
+const HORAS=['8:00 a. m.','9:00 a. m.','11:00 a. m.','2:00 p. m.','4:00 p. m.'];
+
+
+// ---------- Helpers de datos ----------
+const user=()=>db.users.find(x=>x.id===db.session);
+const prov=id=>db.users.find(x=>x.id===id);
+const svc=id=>db.servicios.find(x=>x.id===id);
+const rating=sid=>{const c=db.calificaciones.filter(x=>x.servicioId===sid);return c.length?{avg:(c.reduce((a,b)=>a+b.estrellas,0)/c.length).toFixed(1),n:c.length}:{avg:'—',n:0}};
+const stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+const ST={pendiente:'⏳ Pendiente',aceptada:'✓ Aceptada',rechazada:'✕ Rechazada',completada:'● Completada'};
+const badge=e=>`<span class="st st-${e}">${ST[e]}</span>`;
+
+// ---------- Íconos ----------
+const I={
+ back:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>',
+ search:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>',
+ cal:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+ user:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>',
+ inbox:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></svg>',
+ bag:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>',
+ star:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 2 3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"/></svg>',
+ paw:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#183A47" stroke-width="1.8"><circle cx="5" cy="10" r="2"/><circle cx="9" cy="5" r="2"/><circle cx="15" cy="5" r="2"/><circle cx="19" cy="10" r="2"/><path d="M12 12c-3 0-6 4-6 6.5 0 1.5 1.5 2.5 3 2 1-.3 2-.8 3-.8s2 .5 3 .8c1.5.5 3-.5 3-2C18 16 15 12 12 12z"/></svg>',
+ info:'ⓘ'
+};
+
+// ---------- Router ----------
+let V={name:'inicio',p:{}};
+let F={}; // estado temporal de formularios
+const go=(name,p={})=>{V={name,p};F={};render();scrollTo(0,0)};
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+const top=(t,back)=>`<div class="top">${back?`<button class="back" aria-label="Volver" data-go="${back}">${I.back}</button>`:''}<h2>${t}</h2></div>`;
+
+function navBar(){
+  const u=user();if(!u)return'';
+  const items=u.rol==='dueno'?[['buscar','Buscar',I.search],['reservas','Reservas',I.cal],['perfil','Perfil',I.user]]
+   :[['solicitudes','Solicitudes',I.inbox],['servicios','Servicios',I.bag],['calificaciones','Calificaciones',I.star],['perfil','Perfil',I.user]];
+  const cur={detalle:'buscar',reservar:'buscar',calificar:'reservas',publicar:'servicios'}[V.name]||V.name;
+  return `<nav>${items.map(([k,l,ic])=>`<button class="${cur===k?'on':''}" data-go="${k}">${ic}${l}</button>`).join('')}</nav>`;
+}
+
+// ---------- Vistas ----------
+const views={
+inicio(){return `<div class="row"><span class="brand" style="font-size:23px;display:flex;gap:6px;align-items:center">${I.paw}PetCare</span><span class="muted">📍 Bogotá</span></div>
+ <div class="hero">${I.paw}</div>
+ <div class="eyebrow">CERCA DE TI, CERCA DE ELLOS</div>
+ <h1 style="font-size:28px;margin:6px 0">Su bienestar, en buenas manos.</h1>
+ <p class="muted" style="font-size:14px">Encuentra el cuidado que tu mascota necesita, con personas de confianza en Bogotá.</p>
+ <div class="grid2">${TIPOS.map(t=>`<div class="box" style="font-weight:600">${t}</div>`).join('')}</div>
+ <button class="btn b-acc" data-go="registro">Crear cuenta</button>
+ <button class="btn b-out" data-go="login">Iniciar sesión</button>
+ <p class="muted" style="text-align:center;margin-top:14px">Cuidado local. Sin publicidad.</p>`},
+
+registro(){F.rol=F.rol||'dueno';const e=F.err||{};return top('Crear cuenta','inicio')+`
+ <p class="muted">Toma menos de un minuto. Solo pedimos lo necesario.</p>
+ <label>Quiero registrarme como</label>
+ <div class="seg"><button class="btn ${F.rol==='dueno'?'b-pri':'b-out'}" style="margin:0" data-rol="dueno">Dueño</button><button class="btn ${F.rol==='proveedor'?'b-pri':'b-out'}" style="margin:0" data-rol="proveedor">Proveedor</button></div>
+ <form id="fReg" novalidate>
+ <label for="rNom">Nombre completo <span class="req">*</span></label><input id="rNom" value="${esc(F.nom)}" class="${e.nom?'bad':''}">${e.nom?`<div class="ferr">${e.nom}</div>`:''}
+ ${F.rol==='proveedor'?`<label for="rNeg">Nombre del negocio <span class="req">*</span></label><input id="rNeg" value="${esc(F.neg)}" class="${e.neg?'bad':''}">${e.neg?`<div class="ferr">${e.neg}</div>`:''}`:''}
+ <label for="rEm">Correo electrónico <span class="req">*</span></label><input id="rEm" type="email" value="${esc(F.em)}" class="${e.em?'bad':''}">${e.em?`<div class="ferr">${e.em}</div>`:''}
+ <label for="rTel">Teléfono</label><input id="rTel" inputmode="tel" value="${esc(F.tel)}">
+ <label for="rPw">Contraseña <span class="req">*</span></label><input id="rPw" type="password" class="${e.pw?'bad':''}">${e.pw?`<div class="ferr">${e.pw}</div>`:'<div class="help">Mínimo 6 caracteres.</div>'}
+ <div class="check"><input type="checkbox" id="rOk" ${F.ok?'checked':''}><label for="rOk" style="margin:0;font-weight:400">Autorizo el tratamiento de mis datos personales según la Ley 1581 de 2012. <span class="req">*</span></label></div>
+ <div class="${e.ok?'ferr':'help'}" style="margin-left:28px">${e.ok||'Es obligatorio para crear la cuenta: así protegemos tus datos.'}</div>
+ <button class="btn b-acc" type="submit">Crear cuenta</button></form>
+ <button class="btn b-out" data-go="login" style="border:0;background:none">¿Ya tienes cuenta? Inicia sesión</button>`},
+
+login(){return top('Iniciar sesión','inicio')+`<div class="hero" style="height:110px">${I.paw}</div>
+ <h1 style="font-size:26px">Hola de nuevo</h1><p class="muted">Entra con el correo con el que te registraste.</p>
+ <form id="fLog" novalidate><label for="lEm">Correo electrónico</label><input id="lEm" type="email" value="${esc(F.em)}">
+ <label for="lPw">Contraseña</label><input id="lPw" type="password">
+ ${F.err?`<div class="ferr">${F.err}</div>`:''}
+ <button class="btn b-acc" type="submit">Iniciar sesión</button></form>
+ <button class="btn b-out" data-go="registro" style="border:0;background:none">¿No tienes cuenta? Regístrate</button>
+ <div class="demo"><b>Cuentas de prueba</b> (contraseña 123456)<br>Dueño: laura@petcare.co<br>Proveedor: carolina@petcare.co</div>`},
+
+buscar(){const u=user();F.tipo=F.tipo||'Todos';F.zona=F.zona||'Todas';F.q=F.q||'';
+ const list=db.servicios.filter(s=>s.activo&&(F.tipo==='Todos'||s.tipo===F.tipo)&&(F.zona==='Todas'||s.zona===F.zona)&&(!F.q||(s.nombre+' '+prov(s.provId).negocio).toLowerCase().includes(F.q.toLowerCase())));
+ return `<p class="muted">Hola, ${esc(u.nombre.split(' ')[0])} 👋</p><h2 style="font-size:22px;margin-bottom:12px">Cuidado cerca de ti</h2>
+ <div style="display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px">
+  <input id="q" placeholder="Buscar servicio o proveedor" value="${esc(F.q)}" aria-label="Buscar">
+  <select id="zona" aria-label="Zona">${['Todas',...ZONAS].map(z=>`<option ${F.zona===z?'selected':''} value="${z}">${z==='Todas'?'📍 Todas las zonas':'📍 '+z}</option>`).join('')}</select></div>
+ <label>Tipo de servicio</label><div class="chips">${['Todos',...TIPOS].map(t=>`<button class="chip ${F.tipo===t?'on':''}" data-tipo="${t}">${t}</button>`).join('')}</div>
+ <p class="muted" style="margin-top:14px">${list.length} resultado${list.length===1?'':'s'} cerca de ti</p>
+ ${list.map(s=>{const r=rating(s.id),p=prov(s.provId);return `<div class="card svc" data-go="detalle" data-id="${s.id}" role="button" tabindex="0"><div class="ph">${I.paw}</div>
+  <div style="flex:1"><h3>${esc(s.nombre)}</h3><div class="muted">${esc(p.negocio)} · ${esc(s.zona)}</div><div class="muted"><span class="stars">★</span> ${r.avg} (${r.n})</div></div><span class="price">${money(s.precio)}</span></div>`}).join('')||'<div class="card muted">No hay servicios con esos filtros. Prueba con otra zona.</div>'}`},
+
+detalle(){const s=svc(V.p.id),p=prov(s.provId),r=rating(s.id),ops=db.calificaciones.filter(c=>c.servicioId===s.id);
+ return top('Detalle','buscar')+`<div class="hero">${I.paw}</div><h1 style="font-size:24px">${esc(s.nombre)}</h1>
+ <p class="muted"><b>${esc(p.negocio)}</b> · <span class="stars">★</span> ${r.avg} (${r.n}) · 📍 ${esc(s.zona)}</p>
+ <div class="grid2"><div class="box"><div class="muted">Precio</div><div class="big">${money(s.precio)}</div></div><div class="box"><div class="muted">Duración</div><div class="big" style="font-size:18px">${esc(s.duracion)}</div></div></div>
+ <h3 style="margin-top:16px">Qué incluye</h3><ul class="inc">${s.incluye.split(',').map(x=>`<li>${esc(x.trim())}</li>`).join('')}</ul>
+ <h3 style="margin-top:10px">Opiniones</h3>${ops.map(c=>`<div class="card"><div class="row"><b>${esc(prov(c.duenoId).nombre)}</b><span class="stars">${stars(c.estrellas)}</span></div><div class="muted">"${esc(c.comentario)}"</div></div>`).join('')||'<p class="muted">Aún no tiene opiniones.</p>'}
+ <button class="btn b-acc" data-go="reservar" data-id="${s.id}">Reservar · ${money(s.precio)}</button>`},
+
+reservar(){const s=svc(V.p.id),u=user(),ms=db.mascotas.filter(m=>m.duenoId===u.id);F.hora=F.hora||'';F.masc=F.masc||(ms[0]&&ms[0].id)||'';const e=F.err||{};
+ return top('Solicitar reserva','detalle" data-id="'+s.id)+`<div class="card svc"><div class="ph">${I.paw}</div><div style="flex:1"><h3>${esc(s.nombre)}</h3><div class="muted">${esc(prov(s.provId).negocio)}</div></div><span class="price">${money(s.precio)}</span></div>
+ <label for="rMasc">¿Para quién es? <span class="req">*</span></label>
+ ${ms.length?`<select id="rMasc">${ms.map(m=>`<option value="${m.id}" ${F.masc===m.id?'selected':''}>${esc(m.nombre)} · ${esc(m.raza)}</option>`).join('')}</select>`
+  :`<div class="note">No tienes mascotas registradas.&nbsp;<a href="#" data-go="perfil">Añadir mascota</a></div>`}
+ <label for="rFecha">Escoge la fecha <span class="req">*</span></label><input id="rFecha" type="date" min="${today()}" value="${F.fecha||''}" class="${e.fecha?'bad':''}">
+ ${F.fecha?`<div class="help">Seleccionaste: <b>${fFecha(F.fecha)}</b></div>`:''}${e.fecha?`<div class="ferr">${e.fecha}</div>`:''}
+ <label>Hora disponible <span class="req">*</span></label><div class="slots">${HORAS.map(h=>`<button class="chip ${F.hora===h?'on':''}" data-hora="${h}">${h}</button>`).join('')}</div>${e.hora?`<div class="ferr">${e.hora}</div>`:''}
+ <div class="note">${I.info} Pagas en el lugar. Tu solicitud queda pendiente hasta que el proveedor la confirme.</div>
+ <button class="btn b-acc" id="bRes" ${ms.length?'':'disabled'}>Enviar solicitud</button>`},
+
+reservas(){const u=user();F.f=F.f||'Todas';
+ let rs=db.reservas.filter(r=>r.duenoId===u.id);
+ // mejora v2: las reservas por calificar aparecen primero
+ const porCal=r=>r.estado==='completada'&&!db.calificaciones.some(c=>c.reservaId===r.id);
+ rs.sort((a,b)=>(porCal(b)-porCal(a))||b.fecha.localeCompare(a.fecha));
+ const fil={Todas:()=>true,Próximas:r=>['pendiente','aceptada'].includes(r.estado),Historial:r=>['completada','rechazada'].includes(r.estado)};
+ const list=rs.filter(fil[F.f]);
+ return `<h2 style="font-size:22px;margin-bottom:12px">Mis reservas</h2><div class="chips">${Object.keys(fil).map(k=>`<button class="chip ${F.f===k?'on':''}" data-f="${k}">${k} · ${rs.filter(fil[k]).length}</button>`).join('')}</div>
+ ${list.map(r=>{const s=svc(r.servicioId),m=db.mascotas.find(x=>x.id===r.mascotaId);
+  const extra={pendiente:'⏳ Esperando confirmación del proveedor.',aceptada:'✉ Te llegará un recordatorio por correo un día antes.',rechazada:'El proveedor no tenía disponibilidad. Busca otra opción.',completada:porCal(r)?'¿Cómo le fue a '+esc(m?m.nombre:'tu mascota')+'?':'✓ Ya calificaste este servicio.'}[r.estado];
+  return `<div class="card"><div class="row"><h3 style="font-size:16px">${esc(prov(r.provId).negocio)}</h3>${badge(r.estado)}</div>
+  <div class="muted">${esc(s.nombre)} · ${esc(m?m.nombre:'')}</div><div class="muted">📅 ${fFecha(r.fecha)} · ${r.hora}</div>
+  <div class="note" style="background:${r.estado==='aceptada'?'var(--okbg)':'var(--bg)'}">${extra}</div>
+  ${porCal(r)?`<button class="btn b-out" data-go="calificar" data-id="${r.id}">Calificar</button>`:''}
+  ${r.estado==='rechazada'?`<button class="btn b-out" data-go="buscar">Buscar otra opción</button>`:''}</div>`}).join('')||'<div class="card muted">No tienes reservas aquí todavía.</div>'}`},
+
+calificar(){const r=db.reservas.find(x=>x.id===V.p.id),s=svc(r.servicioId);F.n=F.n||0;
+ return top('Calificar','reservas')+`<div class="card svc"><div class="ph">${I.paw}</div><div><h3>${esc(s.nombre)}</h3><div class="muted">${esc(prov(r.provId).negocio)} · ${fFecha(r.fecha)}</div></div></div>
+ <h2 style="margin-top:18px;font-size:19px">¿Cómo fue el servicio?</h2>
+ <div class="star-in" role="radiogroup" aria-label="Estrellas">${[1,2,3,4,5].map(i=>`<button class="${i<=F.n?'on':''}" data-n="${i}" aria-label="${i} estrellas">★</button>`).join('')}</div>
+ <div class="muted">${['Toca una estrella (1 a 5)','Malo','Regular','Bueno','Muy bueno','Excelente'][F.n]}</div>
+ <label for="cCom">Comentario</label><textarea id="cCom" placeholder="Cuéntales a otros dueños cómo te fue">${esc(F.com)}</textarea>
+ <p class="help">Tu calificación ayuda a otros dueños a decidir. Solo puedes calificar una vez por reserva.</p>
+ <button class="btn ${F.n?'b-acc':'b-dis'}" id="bCal">Enviar calificación</button>`},
+
+perfil(){const u=user(),ms=db.mascotas.filter(m=>m.duenoId===u.id);
+ return `<h2 style="font-size:22px">Mi perfil</h2><div class="card row" style="justify-content:flex-start;gap:12px"><div class="ph" style="border-radius:50%;width:48px;height:48px;background:var(--acc);font-weight:800">${esc(u.nombre.split(' ').map(x=>x[0]).slice(0,2).join(''))}</div><div><b>${esc(u.nombre)}</b><div class="muted">${esc(u.email)} · ${u.rol==='dueno'?'Dueño':'Proveedor · '+esc(u.negocio)}</div></div></div>
+ ${u.rol==='dueno'?`<h3 style="margin-top:18px">Mis mascotas</h3>${ms.map(m=>`<div class="card svc"><div class="ph">${I.paw}</div><div><b>${esc(m.nombre)}</b><div class="muted">${esc(m.especie)} · ${esc(m.raza)}</div></div></div>`).join('')}
+ <form id="fMas" class="card" novalidate><b>+ Añadir mascota</b>
+ <label for="mNom">Nombre <span class="req">*</span></label><input id="mNom">
+ <div class="grid2"><div><label for="mEsp">Especie</label><select id="mEsp"><option>Perro</option><option>Gato</option><option>Otro</option></select></div><div><label for="mRaza">Raza</label><input id="mRaza" placeholder="Criollo"></div></div>
+ <button class="btn b-out" type="submit">Guardar mascota</button></form>`:''}
+ <div class="card"><div class="row"><span>Tratamiento de datos (Ley 1581)</span><span class="st st-aceptada">✓ Autorizado</span></div></div>
+ <button class="btn b-out" id="bOut">Cerrar sesión</button>`},
+
+solicitudes(){const u=user();F.f=F.f||'Pendientes';
+ const rs=db.reservas.filter(r=>r.provId===u.id).sort((a,b)=>a.fecha.localeCompare(b.fecha));
+ const fil={Pendientes:r=>r.estado==='pendiente',Aceptadas:r=>r.estado==='aceptada',Historial:r=>['completada','rechazada'].includes(r.estado)};
+ const mis=db.servicios.filter(s=>s.provId===u.id).map(s=>s.id);const cs=db.calificaciones.filter(c=>mis.includes(c.servicioId));
+ const avg=cs.length?(cs.reduce((a,b)=>a+b.estrellas,0)/cs.length).toFixed(1):'—';
+ return `<p class="muted">Hola, ${esc(u.nombre.split(' ')[0])} 👋</p><h2 style="font-size:22px;margin-bottom:12px">Tus solicitudes</h2>
+ <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"><div class="box"><div class="big">${rs.filter(fil.Pendientes).length}</div><div class="muted">Pendientes</div></div><div class="box"><div class="big">${rs.filter(r=>r.estado==='aceptada'&&r.fecha===today()).length}</div><div class="muted">Citas hoy</div></div><div class="box"><div class="big">${avg}</div><div class="muted">Calificación</div></div></div>
+ <div class="chips" style="margin-top:14px">${Object.keys(fil).map(k=>`<button class="chip ${F.f===k?'on':''}" data-f="${k}">${k} · ${rs.filter(fil[k]).length}</button>`).join('')}</div>
+ ${rs.filter(fil[F.f]).map(r=>{const s=svc(r.servicioId),m=db.mascotas.find(x=>x.id===r.mascotaId),d=prov(r.duenoId);
+  return `<div class="card"><div class="row"><h3 style="font-size:16px">${esc(d.nombre)} · ${esc(m?m.nombre:'')}</h3>${badge(r.estado)}</div>
+  <div class="muted">${esc(s.nombre)} · ${money(s.precio)}</div><div class="muted">📅 ${fFecha(r.fecha)} · ${r.hora}</div>
+  ${r.estado==='pendiente'?`<div class="grid2"><button class="btn b-out" data-acc="rechazada" data-id="${r.id}">Rechazar</button><button class="btn b-pri" data-acc="aceptada" data-id="${r.id}">Aceptar</button></div>`:''}
+  ${r.estado==='aceptada'?`<button class="btn b-out" data-acc="completada" data-id="${r.id}">Marcar como completada</button>`:''}</div>`}).join('')||'<div class="card muted">No hay solicitudes en esta pestaña.</div>'}`},
+
+servicios(){const u=user(),ss=db.servicios.filter(s=>s.provId===u.id);
+ return `<h2 style="font-size:22px">Mis servicios</h2><p class="muted">Así te ven los dueños. Puedes pausar o reactivar cada servicio.</p>
+ ${ss.map(s=>`<div class="card svc" style="cursor:default"><div class="ph">${I.paw}</div><div style="flex:1"><h3>${esc(s.nombre)}</h3><div class="muted">${money(s.precio)} · ${esc(s.duracion)} · ${esc(s.zona)}</div></div>
+  <div style="text-align:center"><button class="switch ${s.activo?'on':''}" data-tog="${s.id}" aria-label="Activar o pausar"></button><div class="muted">${s.activo?'Activo':'Pausado'}</div></div></div>`).join('')||'<div class="card muted">Aún no publicas servicios.</div>'}
+ <button class="btn b-acc" data-go="publicar">+ Publicar servicio</button>`},
+
+publicar(){const e=F.err||{};const fld=(id,lab,req,html)=>`<label for="${id}">${lab} ${req?'<span class="req">*</span>':''}</label>${html}${e[id]?`<div class="ferr">${e[id]}</div>`:''}`;
+ return top('Publicar servicio','servicios')+`<form id="fPub" novalidate>
+ ${F.dup?`<div class="note" style="background:var(--accs)">Ya tienes "${esc(F.dup.nombre)}" pausado. <a href="#" data-tog="${F.dup.id}" data-back="1">Reactivarlo</a> en vez de crear uno repetido.</div>`:''}
+ ${fld('pNom','Nombre del servicio',1,`<input id="pNom" value="${esc(F.pNom)}" class="${e.pNom?'bad':''}" placeholder="Baño completo">`)}
+ ${fld('pTipo','Tipo de servicio',1,`<select id="pTipo">${TIPOS.map(t=>`<option ${F.pTipo===t?'selected':''}>${t}</option>`).join('')}</select>`)}
+ <div class="grid2"><div>${fld('pPre','Precio (COP)',1,`<input id="pPre" inputmode="numeric" value="${esc(F.pPre)}" class="${e.pPre?'bad':''}" placeholder="35000">`)}</div>
+ <div>${fld('pDur','Duración',0,`<select id="pDur">${['20 min','30 min','1 hora','1 h 30 min','2 horas','8 horas'].map(t=>`<option ${F.pDur===t?'selected':''}>${t}</option>`).join('')}</select>`)}</div></div>
+ ${fld('pZona','Zona',1,`<select id="pZona" class="${e.pZona?'bad':''}"><option value="">Selecciona</option>${ZONAS.map(t=>`<option ${F.pZona===t?'selected':''}>${t}</option>`).join('')}</select>`)}
+ ${fld('pInc','Qué incluye (separa con comas)',1,`<textarea id="pInc" class="${e.pInc?'bad':''}" placeholder="Baño, secado, corte de uñas">${esc(F.pInc)}</textarea>`)}
+ <div class="note">${I.info} Precio, zona y descripción son obligatorios para publicar.</div>
+ <button class="btn b-acc" type="submit">Publicar servicio</button></form>`},
+
+calificaciones(){const u=user(),mis=db.servicios.filter(s=>s.provId===u.id).map(s=>s.id),cs=db.calificaciones.filter(c=>mis.includes(c.servicioId));
+ const avg=cs.length?(cs.reduce((a,b)=>a+b.estrellas,0)/cs.length).toFixed(1):'—';
+ return `<h2 style="font-size:22px">Mis calificaciones</h2><div class="card row"><div><div class="big" style="font-size:36px">${avg}</div><div class="muted">${cs.length} opiniones</div></div>
+ <div style="flex:1;max-width:200px">${[5,4,3,2,1].map(n=>{const k=cs.filter(c=>c.estrellas===n).length;return `<div class="row muted" style="gap:6px">${n}<div style="flex:1;height:6px;background:var(--bg);border-radius:9px"><div style="width:${cs.length?k/cs.length*100:0}%;height:100%;background:var(--acc);border-radius:9px"></div></div>${k}</div>`}).join('')}</div></div>
+ ${cs.slice().reverse().map(c=>`<div class="card"><div class="row"><b>${esc(prov(c.duenoId).nombre)}</b><span class="stars">${stars(c.estrellas)}</span></div><div class="muted">"${esc(c.comentario||'Sin comentario')}"</div><div class="muted">${esc(svc(c.servicioId).nombre)}</div></div>`).join('')||'<div class="card muted">Aún no tienes calificaciones.</div>'}`}
+};
+
+const PUBLIC=['inicio','registro','login'];
+function render(){
+  if(!user()&&!PUBLIC.includes(V.name))V={name:'inicio',p:{}};
+  document.getElementById('app').innerHTML=`<main>${views[V.name]()}</main>${navBar()}`;
+}
+
+// ---------- Eventos ----------
+const app=document.getElementById('app');
+const val=id=>(document.getElementById(id)||{}).value||'';
+app.addEventListener('click',async ev=>{
+  const t=ev.target.closest('button,a,[data-go]');if(!t)return;
+  const d=t.dataset;
+  if(t.tagName==='A')ev.preventDefault();
+  if(d.rol){keepReg();F.rol=d.rol;F.err=null;return render()}
+  if(d.tipo){F.tipo=d.tipo;return render()}
+  if(d.f){F.f=d.f;return render()}
+  if(d.hora){F.hora=d.hora;F.fecha=val('rFecha')||F.fecha;F.masc=val('rMasc')||F.masc;return render()}
+  if(d.n){F.n=+d.n;F.com=val('cCom');return render()}
+  if(d.tog){const j=await api('/api/servicios/estado',{id:d.tog,provId:db.session});if(!j.ok)return toast(Object.values(j.errores)[0]);
+    toast(svc(d.tog).activo?'Servicio activo: los dueños ya lo ven':'Servicio pausado');return d.back?go('servicios'):render()}
+  if(d.acc){const accion={aceptada:'aceptar',rechazada:'rechazar',completada:'completar'}[d.acc];
+    const j=await api('/api/reservas/responder',{id:d.id,provId:db.session,accion});if(!j.ok){toast(Object.values(j.errores)[0]);return render()}
+    toast({aceptada:'Reserva aceptada. El dueño recibe un aviso y un recordatorio por correo un día antes.',rechazada:'Solicitud rechazada. Se avisó al dueño.',completada:'Servicio completado. El dueño ya puede calificar.'}[d.acc]);return render()}
+  if(d.go){return go(d.go,d.id?{id:d.id}:{})}
+  if(t.id==='bRes'){
+    F.fecha=val('rFecha');F.masc=val('rMasc');
+    const j=await api('/api/reservas',{duenoId:db.session,servicioId:V.p.id,mascotaId:F.masc,fecha:F.fecha,hora:F.hora});
+    if(!j.ok){F.err=j.errores;if(j.errores.masc||j.errores.servicio)toast(j.errores.masc||j.errores.servicio);return render()}
+    toast('Solicitud enviada. Te avisaremos cuando el proveedor responda.');return go('reservas');
+  }
+  if(t.id==='bCal'){if(!F.n){toast('Toca una estrella para calificar');return}
+    const j=await api('/api/calificaciones',{reservaId:V.p.id,duenoId:db.session,estrellas:F.n,comentario:val('cCom')});
+    if(!j.ok){toast(Object.values(j.errores)[0]);return go('reservas')}
+    toast('¡Gracias! Tu calificación ya es visible.');return go('reservas');}
+  if(t.id==='bOut'){db.session=null;setSes(null);return go('inicio')}
+});
+app.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.matches('[data-go][role=button]'))ev.target.click()});
+app.addEventListener('input',ev=>{
+  if(ev.target.id==='q'){F.q=ev.target.value;const pos=ev.target.selectionStart;render();const q=document.getElementById('q');q.focus();q.setSelectionRange(pos,pos)}
+});
+app.addEventListener('change',ev=>{
+  if(ev.target.id==='zona'){F.zona=ev.target.value;render()}
+  if(ev.target.id==='rFecha'||ev.target.id==='rMasc'){F.fecha=val('rFecha');F.masc=val('rMasc');F.err=null;render()}
+});
+function keepReg(){F.nom=val('rNom');F.neg=val('rNeg');F.em=val('rEm');F.tel=val('rTel');const c=document.getElementById('rOk');F.ok=c&&c.checked}
+function entrar(id){db.session=id;setSes(id);const u=user();return go(u.rol==='dueno'?'buscar':'solicitudes')}
+app.addEventListener('submit',async ev=>{
+  ev.preventDefault();const id=ev.target.id;
+  if(id==='fReg'){keepReg();
+    const j=await api('/api/registro',{rol:F.rol,nombre:F.nom,negocio:F.neg||'',email:F.em,tel:F.tel,password:val('rPw'),autoriza:!!F.ok});
+    if(!j.ok){F.err=j.errores;return render()}
+    toast('¡Cuenta creada! Bienvenido a PetCare');return entrar(j.id);}
+  if(id==='fLog'){F.em=val('lEm');
+    const j=await api('/api/login',{email:F.em,password:val('lPw')});
+    if(!j.ok){F.err=j.errores.login;return render()}
+    return entrar(j.id);}
+  if(id==='fMas'){const j=await api('/api/mascotas',{duenoId:db.session,nombre:val('mNom'),especie:val('mEsp'),raza:val('mRaza')});
+    if(!j.ok)return toast(Object.values(j.errores)[0]);toast('Mascota guardada');return render();}
+  if(id==='fPub'){['pNom','pTipo','pPre','pDur','pZona','pInc'].forEach(k=>F[k]=val(k));
+    const j=await api('/api/servicios',{provId:db.session,nombre:F.pNom,tipo:F.pTipo,precio:F.pPre,duracion:F.pDur,zona:F.pZona,incluye:F.pInc,forzar:!!F.dup});
+    if(!j.ok){if(j.errores.duplicado){F.dup=svc(j.errores.duplicado);F.err={};return render()}F.err=j.errores;return render()}
+    toast('Servicio publicado. Ya aparece en la búsqueda.');return go('servicios');}
+});
+
+// Al cargar: trae el estado desde el servidor y recupera la sesión de la pestaña.
+(async()=>{
+  try{await api('/api/estado');}catch(e){document.querySelector('main').innerHTML='<p>No se pudo conectar con el servidor de PetCare. Ejecuta la aplicación Java y abre http://localhost:8080</p>';return}
+  const s=getSes();if(s&&db.users.some(u=>u.id===s))db.session=s;
+  V={name:user()?(user().rol==='dueno'?'buscar':'solicitudes'):'inicio',p:{}};render();
+})();
+}
+</script>
+</body>
+</html>
